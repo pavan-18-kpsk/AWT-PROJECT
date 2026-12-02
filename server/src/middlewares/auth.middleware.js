@@ -12,7 +12,7 @@ export const authenticate = (req, res, next) => {
         next()
 
     } catch (error) {
-        console.log('twt verification failed', error);
+        return res.status(403).send({ status: false, message: 'invalid or expired token' });
     }
 
 }

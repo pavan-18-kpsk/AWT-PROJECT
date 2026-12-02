@@ -1,33 +1,74 @@
-import { Link } from "react-router-dom"
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import Alert from "../ui/Alert";
+import Spinner from "../ui/Spinner";
 
 const Register = () => {
-  return (
-	<div className="w-full flex flex-col justify-center items-center  p-2 mt-24">
-		<form className="w-[90%]  boredr-1 border-[#9F9F9F] rounded shadow p-3 md:w-[40%] lg:w-[32%] xl:w-[25%]  text-lg flex flex-col justify-start items-center space-y-3 gap-2">
-			<h1 className="text-2xl tracking-widest">Register</h1>
-			<div className="w-full space-y-2 p-2">
-				<label className="text-xl tracking-wide">Full Name </label>
-				<input type="text" className="w-full p-2 rounded boredr-1 border-[#9F9F9F] shadow" required/>
-			</div>
-			<div className="w-full space-y-2 p-2">
-				<label className="text-xl tracking-wide">Username </label>
-				<input type="text" className="w-full p-2 rounded boredr-1 border-[#9F9F9F] shadow" required  />
-			</div>
-			<div className="w-full space-y-2 p-2">
-				<label className="text-xl tracking-wide">Email Address </label>
-				<input type="email" className="w-full p-2 rounded boredr-1 border-[#9F9F9F] shadow" required  />
-			</div>
-			<div className="w-full space-y-2 p-2">
-				<label className="text-xl tracking-wide">Password</label>
-				<input type="password" className="w-full p-3 rounded boredr-1 border-[#9F9F9F] shadow" required  />
-			</div>
-			<div className="w-full space-y-2 p-2">
-			<button className="w-full  p-2 rounded text-white boredr-1 border-gray-500  shadow bg-green-500 hover:bg-green-600">Register</button>
-			<p className="mt-4">Already have an account ? <Link className="text-green-500" to='/Login'>Sign in</Link></p>
-			</div>
-		</form>
-	</div>
-  )
-}
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
-export default Register
+  const [form, setForm] = useState({ fullname: "", username: "", email: "", password: "" });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      await register(form);
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to register. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="animate-fade-in mx-auto flex max-w-md flex-col items-center">
+      <div className="mb-6 text-center">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Create your account</h1>
+        <p className="mt-1 text-slate-500">Start managing members in minutes.</p>
+      </div>
+
+      <div className="card w-full p-7">
+        <Alert type="error" message={error} />
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div>
+            <label className="label" htmlFor="fullname">Full name</label>
+            <input id="fullname" name="fullname" className="input" placeholder="Jane Doe" required value={form.fullname} onChange={handleChange} />
+          </div>
+          <div>
+            <label className="label" htmlFor="username">Username</label>
+            <input id="username" name="username" className="input" placeholder="jane_doe" required value={form.username} onChange={handleChange} />
+          </div>
+          <div>
+            <label className="label" htmlFor="email">Email address</label>
+            <input id="email" name="email" type="email" className="input" placeholder="you@example.com" required value={form.email} onChange={handleChange} />
+          </div>
+          <div>
+            <label className="label" htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" className="input" placeholder="At least 6 characters" required value={form.password} onChange={handleChange} />
+          </div>
+          <button type="submit" className="btn-primary w-full" disabled={submitting}>
+            {submitting && <Spinner />}
+            {submitting ? "Creating account..." : "Register"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Already have an account?{" "}
+          <Link className="font-semibold text-indigo-600 hover:text-indigo-700" to="/login">
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Register;

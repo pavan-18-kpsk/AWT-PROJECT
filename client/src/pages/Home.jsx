@@ -1,10 +1,7 @@
-import { List_members } from '../index';
-const Home = () => {
-  return (
-	<div className="w-full p-2">
-		<List_members/>
-	</div>
-  )
-}
+import List_members from "../components/member_crud/List_members";
 
-export default Home
+const Home = () => {
+  return <List_members />;
+};
+
+export default Home;

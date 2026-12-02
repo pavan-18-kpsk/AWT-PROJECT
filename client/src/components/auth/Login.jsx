@@ -1,25 +1,88 @@
-import { Link } from "react-router-dom"
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import Alert from "../ui/Alert";
+import Spinner from "../ui/Spinner";
 
 const Login = () => {
-  return (
-	<div className="w-full flex flex-col justify-center items-center  p-2 mt-24">
-	<form className="w-[90%] h-[70vh] boredr-1 border-[#9F9F9F] rounded shadow p-3 md:w-[40%] lg:w-[32%] xl:w-[25%]  text-lg flex flex-col justify-start items-center space-y-3 gap-2">
-		<h1 className="text-2xl tracking-widest">Log in</h1>
-		<div className="w-full space-y-2 p-2">
-			<label className="text-xl tracking-wide">Email Address </label>
-			<input type="email" className="w-full p-2 rounded boredr-1 border-[#9F9F9F] shadow" required  />
-		</div>
-		<div className="w-full space-y-2 p-2">
-			<label className="text-xl tracking-wide">Password</label>
-			<input type="password" className="w-full p-2 rounded boredr-1 border-[#9F9F9F] shadow" required  />
-		</div>
-		<div className="w-full space-y-2 p-2">
-		<button className="w-full  p-2 rounded text-white boredr-1 border-gray-500  shadow bg-green-500 hover:bg-green-600">Log in</button>
-		<p className="mt-4">Don't have an account ? <Link className="text-green-500" to='/Register'>Sign up</Link></p>
-		</div>
-	</form>
-</div>
-  )
-}
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/";
 
-export default Login
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      const payload = identifier.includes("@")
+        ? { email: identifier, password }
+        : { username: identifier, password };
+      await login(payload);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to log in. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="animate-fade-in mx-auto flex max-w-md flex-col items-center">
+      <div className="mb-6 text-center">
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Welcome back</h1>
+        <p className="mt-1 text-slate-500">Log in to manage your members.</p>
+      </div>
+
+      <div className="card w-full p-7">
+        <Alert type="error" message={error} />
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          <div>
+            <label className="label" htmlFor="identifier">Email or username</label>
+            <input
+              id="identifier"
+              type="text"
+              className="input"
+              placeholder="you@example.com"
+              autoComplete="username"
+              required
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              className="input"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <button type="submit" className="btn-primary w-full" disabled={submitting}>
+            {submitting && <Spinner />}
+            {submitting ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Don&apos;t have an account?{" "}
+          <Link className="font-semibold text-indigo-600 hover:text-indigo-700" to="/register">
+            Sign up
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
