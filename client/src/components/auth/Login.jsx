@@ -26,7 +26,13 @@ const Login = () => {
       await login(payload);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to log in. Please try again.");
+      const data = err.response?.data;
+      const msg =
+        (typeof data === "string" ? data : data?.message) ||
+        (!err.response
+          ? "Cannot reach the server. Check your connection or backend CORS/URL settings."
+          : "Unable to log in. Please try again.");
+      setError(msg);
     } finally {
       setSubmitting(false);
     }

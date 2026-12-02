@@ -12,7 +12,10 @@ const Register = () => {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,7 +25,13 @@ const Register = () => {
       await register(form);
       navigate("/login", { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to register. Please try again.");
+      const data = err.response?.data;
+      const msg =
+        (typeof data === "string" ? data : data?.message) ||
+        (!err.response
+          ? "Cannot reach the server. Check your connection or backend CORS/URL settings."
+          : "Unable to register. Please try again.");
+      setError(msg);
     } finally {
       setSubmitting(false);
     }

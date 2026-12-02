@@ -15,10 +15,15 @@ export const registerUser = async (req, res) => {
     try {
         const { fullname, username, email, password } = req.body;
 
-        const userExists = await UserModel.findOne({ email: email.toLowerCase() })
+        const userExists = await UserModel.findOne({
+            $or: [
+                { email: email.toLowerCase() },
+                { username: username.toLowerCase() },
+            ]
+        })
 
         if (userExists) {
-            return res.status(400).send({ status: false, message: "User already exists" })
+            return res.status(400).send({ status: false, message: "User with this email or username already exists" })
         }
 
         const hashedPassword = await hashPassword(password)
